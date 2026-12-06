@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>名字墙预览</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #14030a; font-family: sans-serif; }
+      canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+      footer { position: fixed; bottom: 0; left: 0; right: 0; height: max(115px, min(16vh, 170px)); display: flex; justify-content: center; align-items: center; gap: 10px; color: #ffd36b; }
+      button { padding: 8px 14px; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+    <footer>
+      <button data-n="90" data-k="30">90 抽 30</button>
+      <button data-n="200" data-k="60">200 抽 60</button>
+      <button data-n="300" data-k="100">300 抽 100</button>
+      <button data-spin>光点</button>
+      <span id="status"></span>
+    </footer>
+    <script type="module" src="./preview.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分组抽奖 · 名字墙演示</title>
+<!-- 一次性效果演示：用于确认分组抽奖动画，不是正式代码 -->
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; background: #14030a; color: #ffe9b8; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  header { position: fixed; top: 0; left: 0; right: 0; height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; pointer-events: none; }
+  #title { font-size: clamp(26px, 4vw, 46px); font-weight: 700; letter-spacing: 5px; color: #ffd36b; text-shadow: 0 0 24px rgba(255,170,40,.6); }
+  #sub { font-size: 15px; opacity: .85; }
+  footer { position: fixed; bottom: 0; left: 0; right: 0; height: 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  #main { font: inherit; font-size: 22px; font-weight: 700; letter-spacing: 6px; padding: 12px 54px; border: 0; border-radius: 40px; cursor: pointer; color: #4a0a0a; background: linear-gradient(#ffe9a8, #f2a81d); box-shadow: 0 0 30px rgba(255,170,40,.5); }
+  #main:disabled { opacity: .4; cursor: default; }
+  .tools { display: flex; gap: 14px; font-size: 12px; opacity: .7; flex-wrap: wrap; justify-content: center; }
+  .tools button { background: none; border: 0; color: inherit; cursor: pointer; text-decoration: underline; font: inherit; }
+  .tools button.on { color: #ffd36b; font-weight: 700; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header><div id="title"></div><div id="sub"></div></header>
+<footer>
+  <button id="main"></button>
+  <div class="tools">
+    <span>空格键：开始 / 停 / 下一组</span>
+    <span>演示场景：</span>
+    <button data-s="0">90 人分 3 组</button>
+    <button data-s="1">200 人，每组 60</button>
+    <button data-s="2">30 人分 3 组</button>
+    <button id="full">全屏</button>
+  </div>
+</footer>
+<script>
+(function () {
+  "use strict";
+  var SCENES = [
+    { total: 90, groups: [["第一组", 30], ["第二组", 30], ["第三组", 0]] },
+    { total: 200, groups: [["第一组", 60], ["第二组", 60], ["第三组", 0]] },
+    { total: 30, groups: [["红队", 10], ["蓝队", 10], ["黄队", 0]] }
+  ];
+  var FONT = '"PingFang SC","Microsoft YaHei",sans-serif';
+  var SUR = "王李张刘陈杨赵黄周吴徐孙胡朱高林何郭马罗梁宋郑谢韩唐冯于董萧".split("");
+  var GIV = "伟,芳,娜,敏,静,磊,强,洋,艳,勇,军,杰,娟,涛,明,超,秀英,晓东,雨欣,子轩,浩然,梓涵,一鸣,思远,佳琪,俊辉,梦洁,天宇,欣怡".split(",");
+  function nameOf(i) { return SUR[i % 30] + GIV[(i * 7 + Math.floor(i / 29)) % 29]; }
+
+  var cv = document.getElementById("c"), ctx = cv.getContext("2d"), W = 0, H = 0;
+  var TOP = 120, BOTTOM = 110;
+  function resize() {
+    var r = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+  }
+  addEventListener("resize", resize); resize();
+
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function ease(t) { t = clamp(t); return 1 - Math.pow(1 - t, 3); }
+  function smooth(t) { t = clamp(t); return t * t * (3 - 2 * t); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function randInt(n) { var b = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n; do { crypto.getRandomValues(b); } while (b[0] >= lim); return b[0] % n; }
+
+  // 在 w×h 里放下 n 张卡（宽高比约 2.1），取能放下的最大尺寸
+  function grid(n, x, y, w, h, maxW) {
+    var best = null;
+    for (var cols = 1; cols <= n; cols++) {
+      var rows = Math.ceil(n / cols), gap = Math.max(3, Math.min(14, w / cols * 0.08));
+      var cw = Math.min((w - gap * (cols - 1)) / cols, (h - gap * (rows - 1)) / rows * 2.1, maxW);
+      if (!best || cw > best.cw) best = { cols: cols, rows: rows, cw: cw, ch: cw / 2.1, gap: gap };
+    }
+    var g = best, totalH = g.rows * g.ch + (g.rows - 1) * g.gap;
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var r = Math.floor(i / g.cols), inRow = Math.min(g.cols, n - r * g.cols);
+      var rowW = inRow * g.cw + (inRow - 1) * g.gap;
+      out.push({ x: x + (w - rowW) / 2 + (i % g.cols) * (g.cw + g.gap) + g.cw / 2, y: y + (h - totalH) / 2 + r * (g.ch + g.gap) + g.ch / 2, w: g.cw, h: g.ch });
+    }
+    return out;
+  }
+
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function mix(a, b, k) { return "rgb(" + [0, 1, 2].map(function (i) { return Math.round(lerp(a[i], b[i], k)); }).join(",") + ")"; }
+  function card(b, name, gold, alpha, glow) {
+    ctx.save(); ctx.globalAlpha = alpha;
+    if (glow) { ctx.shadowColor = "rgba(255,190,50,.95)"; ctx.shadowBlur = glow; }
+    var x = b.x - b.w / 2, y = b.y - b.h / 2;
+    rr(x, y, b.w, b.h, Math.min(10, b.h * 0.2));
+    if (gold > 0) { var g = ctx.createLinearGradient(0, y, 0, y + b.h); g.addColorStop(0, mix([140, 18, 30], [255, 241, 196], gold)); g.addColorStop(1, mix([140, 18, 30], [240, 171, 42], gold)); ctx.fillStyle = g; }
+    else ctx.fillStyle = "rgb(122,18,30)";
+    ctx.fill(); ctx.shadowBlur = 0; ctx.lineWidth = 1; ctx.strokeStyle = "rgba(255,205,100,.75)"; ctx.stroke();
+    ctx.fillStyle = mix([255, 233, 184], [110, 11, 20], gold);
+    ctx.font = "bold " + Math.max(8, Math.min(b.h * 0.5, b.w / 4.4)) + "px " + FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(name, b.x, b.y + 1, b.w * 0.92);
+    ctx.restore();
+  }
+
+  var scene, step, results, pool, state, winners, order, startAt, lit = {}, litAt = 0, wallFrom = {}, wallAt = 0, sparks = [], fired = false;
+
+  function wallArea() { return { x: W * 0.03, y: TOP, w: W * 0.94, h: H - TOP - BOTTOM }; }
+  function wallBoxes() { var a = wallArea(), g = grid(pool.length || 1, a.x, a.y, a.w, a.h, 180), m = {}; pool.forEach(function (id, i) { m[id] = g[i]; }); return m; }
+  function groupSize() { var n = scene.groups[step][1]; return n ? Math.min(n, pool.length) : pool.length; }
+  function load(i) {
+    scene = SCENES[i]; step = 0; results = []; pool = []; for (var k = 0; k < scene.total; k++) pool.push(k);
+    state = "ready"; winners = []; sparks = []; wallFrom = {};
+    document.querySelectorAll("[data-s]").forEach(function (b) { b.className = +b.dataset.s === i ? "on" : ""; });
+    ui();
+  }
+  function burst(x, y, n, p) { var c = ["#ffd36b", "#fff3cf", "#ff6a4d", "#ffae2b"]; for (var i = 0; i < n; i++) { var a = Math.random() * 6.283, s = Math.random() * p + 40; sparks.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, c: c[i % 4], r: Math.random() * 2.5 + 1 }); } }
+
+  function timeline() { var n = winners.length, stagger = Math.min(70, 1800 / n); return { n: n, stagger: stagger, leap: 1900, fly: 650, end: 1900 + (n - 1) * stagger + 650 }; }
+
+  function act() {
+    if (state === "ready") state = "spin";
+    else if (state === "spin") {
+      var rest = pool.slice(); winners = [];
+      var n = groupSize(); while (winners.length < n) winners.push(rest.splice(randInt(rest.length), 1)[0]);
+      results[step] = winners; state = "reveal"; startAt = performance.now(); fired = false;
+    } else if (state === "done") {
+      if (step + 1 < scene.groups.length) {
+        wallFrom = wallBoxes(); wallAt = performance.now();
+        pool = pool.filter(function (id) { return winners.indexOf(id) < 0; });
+        step++; winners = []; sparks = []; state = "ready";
+      } else state = "all";
+    } else if (state === "all") { load(SCENES.indexOf(scene)); return; }
+    ui();
+  }
+
+  function ui() {
+    var g = scene.groups[step], n = state === "ready" || state === "spin" ? groupSize() : winners.length;
+    document.getElementById("title").textContent = state === "all" ? "分组结果" : g[0];
+    document.getElementById("sub").textContent = state === "all" ? "共 " + scene.total + " 人 · " + scene.groups.length + " 组"
+      : "本组 " + n + " 人" + (g[1] ? "" : "（剩余全部）") + "　·　池中 " + pool.length + " 人　·　第 " + (step + 1) + " / " + scene.groups.length + " 组";
+    var m = document.getElementById("main");
+    m.disabled = state === "reveal";
+    m.textContent = { ready: "开始抽组", spin: "停", reveal: "出组中", done: step + 1 < scene.groups.length ? "下一组" : "查看分组结果", all: "重新演示" }[state];
+  }
+
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, 0.05); last = now;
+    var bg = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.75);
+    bg.addColorStop(0, "#470a19"); bg.addColorStop(1, "#10020a"); ctx.globalAlpha = 1; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    if (state === "all") drawAll(); else drawStage(now);
+
+    sparks = sparks.filter(function (s) { return s.life > 0; });
+    sparks.forEach(function (s) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 190 * dt; s.vx *= 0.985; s.life -= dt * 0.65; ctx.globalAlpha = Math.max(0, s.life); ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill(); });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+
+  function drawStage(now) {
+    var boxes = wallBoxes(), reveal = state === "reveal" || state === "done";
+    var T = reveal ? timeline() : null, t = reveal ? (state === "done" ? 1e6 : now - startAt) : 0;
+    var lockedCount = 0, lockAt = [];
+    if (reveal) for (var i = 0; i < T.n; i++) { lockAt[i] = 200 + 1300 * Math.pow(i / T.n, 0.6); if (t >= lockAt[i]) lockedCount++; }
+
+    // 抽奖中：金色光点在墙上随机闪跳；按停后逐步定在中选人身上
+    var flicker = state === "spin" || (reveal && t < 1500);
+    if (flicker && now - litAt > (state === "spin" ? 85 : 120)) {
+      litAt = now; lit = {};
+      var k = state === "spin" ? Math.min(groupSize(), Math.ceil(pool.length * 0.4)) : Math.max(0, Math.min(T.n - lockedCount, Math.ceil(pool.length * 0.4)));
+      for (var j = 0; j < k; j++) lit[pool[Math.floor(Math.random() * pool.length)]] = true;
+    }
+    if (!flicker) lit = {};
+
+    var wallDim = reveal ? 1 - 0.82 * smooth((t - T.leap) / 900) : 1;
+    var moveK = smooth((now - wallAt) / 700);
+    var winnerIndex = {}; if (reveal) winners.forEach(function (id, i) { winnerIndex[id] = i; });
+
+    pool.forEach(function (id, i) {
+      var b = boxes[id];
+      if (wallFrom[id] && moveK < 1) { var f = wallFrom[id]; b = { x: lerp(f.x, b.x, moveK), y: lerp(f.y, b.y, moveK), w: lerp(f.w, b.w, moveK), h: lerp(f.h, b.h, moveK) }; }
+      var wi = winnerIndex[id];
+      if (wi !== undefined) {
+        if (t >= T.leap + wi * T.stagger) { // 已跃出：墙上留空位
+          ctx.save(); ctx.globalAlpha = 0.35 * wallDim; ctx.setLineDash([4, 3]); ctx.strokeStyle = "#ffd36b"; rr(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h, 6); ctx.stroke(); ctx.restore(); return;
+        }
+        if (t >= lockAt[wi]) { var p = 1 + 0.18 * (1 - ease((t - lockAt[wi]) / 300)); card({ x: b.x, y: b.y, w: b.w * p, h: b.h * p }, nameOf(id), 0.75, 1, 18); return; }
+      }
+      var breathe = state === "ready" ? 0.78 + 0.14 * Math.sin(now / 700 + i * 0.37) : 0.7;
+      if (lit[id]) card(b, nameOf(id), 0.75, 1, 16); else card(b, nameOf(id), 0, breathe * wallDim, 0);
+    });
+
+    if (!reveal) return;
+    var a = wallArea(), panel = smooth((t - T.leap) / 600);
+    var front = grid(T.n, a.x + a.w * 0.03, a.y + 14, a.w * 0.94, a.h - 28, 230);
+    if (panel > 0) {
+      ctx.save(); ctx.globalAlpha = 0.5 * panel; ctx.fillStyle = "#1c0409"; rr(a.x, a.y + 2, a.w, a.h - 4, 18); ctx.fill();
+      ctx.globalAlpha = 0.8 * panel; ctx.strokeStyle = "#ffd36b"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+    }
+    var flying = [];
+    winners.forEach(function (id, i) {
+      var at = T.leap + i * T.stagger; if (t < at) return;
+      var u = clamp((t - at) / T.fly), k = smooth(u), from = boxes[id], to = front[i];
+      var bump = 1 + 0.45 * Math.sin(Math.PI * u); // 先扑向观众，再落位（放大太多会互相遮挡）
+      flying.push({ u: u, id: id, box: { x: lerp(from.x, to.x, k), y: lerp(from.y, to.y, k) - Math.sin(Math.PI * u) * 40, w: lerp(from.w, to.w, k) * bump, h: lerp(from.h, to.h, k) * bump } });
+    });
+    flying.sort(function (p, q) { return (p.u < 1 ? 1 : 0) - (q.u < 1 ? 1 : 0); }); // 飞行中的画在最上层
+    flying.forEach(function (f) { card(f.box, nameOf(f.id), 0.75 + 0.25 * f.u, 1, f.u < 1 ? 36 : 10); });
+
+    if (state === "reveal" && t >= T.end) { state = "done"; ui(); if (!fired) { fired = true; [0.2, 0.5, 0.8].forEach(function (x, i) { setTimeout(function () { burst(W * x, H * (i === 1 ? 0.24 : 0.36), 110, 360); }, i * 220); }); } }
+  }
+
+  function drawAll() {
+    var a = wallArea(), n = results.length, gap = 16, cw = (a.w - gap * (n - 1)) / n;
+    results.forEach(function (ids, g) {
+      var x = a.x + g * (cw + gap);
+      ctx.save(); ctx.globalAlpha = 0.45; ctx.fillStyle = "#1c0409"; rr(x, a.y, cw, a.h, 14); ctx.fill(); ctx.globalAlpha = 0.8; ctx.strokeStyle = "#ffd36b"; ctx.stroke(); ctx.restore();
+      ctx.fillStyle = "#ffd36b"; ctx.font = "bold 22px " + FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(scene.groups[g][0] + " · " + ids.length + " 人", x + cw / 2, a.y + 24);
+      grid(ids.length, x + 10, a.y + 48, cw - 20, a.h - 58, 150).forEach(function (b, i) { card(b, nameOf(ids[i]), 1, 1, 0); });
+    });
+  }
+
+  document.getElementById("main").onclick = function () { act(); this.blur(); };
+  addEventListener("keydown", function (e) { if (e.code === "Space") { e.preventDefault(); if (!e.repeat) act(); } });
+  document.querySelectorAll("[data-s]").forEach(function (b) { b.onclick = function () { load(+b.dataset.s); b.blur(); }; });
+  document.getElementById("full").onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); this.blur(); };
+  load(0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

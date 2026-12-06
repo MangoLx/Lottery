@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>年会抽奖 · 效果演示</title>
+<!-- 一次性效果演示：用于确认画面方向，不是正式代码 -->
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; background: #14030a; color: #ffe9b8;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  header { position: fixed; top: 0; left: 0; right: 0; text-align: center; padding: 18px 16px; pointer-events: none; }
+  #title { font-size: clamp(22px, 3.6vw, 46px); font-weight: 700; letter-spacing: 4px; color: #ffd36b;
+    text-shadow: 0 0 24px rgba(255,170,40,.6); }
+  #sub { margin-top: 6px; font-size: 14px; opacity: .8; }
+  #steps { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; pointer-events: auto; }
+  .step { border: 1px solid rgba(255,211,107,.35); background: rgba(0,0,0,.3); color: inherit; border-radius: 20px;
+    padding: 4px 14px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .step.on { background: #ffd36b; color: #4a0a0a; font-weight: 700; }
+  footer { position: fixed; bottom: 0; left: 0; right: 0; display: flex; flex-direction: column; align-items: center;
+    gap: 10px; padding: 0 16px 18px; }
+  #main { font-size: 22px; font-weight: 700; letter-spacing: 6px; padding: 13px 54px; border: 0; border-radius: 40px;
+    cursor: pointer; color: #4a0a0a; background: linear-gradient(#ffe9a8, #f2a81d);
+    box-shadow: 0 0 30px rgba(255,170,40,.5); font-family: inherit; }
+  #main:disabled { opacity: .4; cursor: default; }
+  .tools { display: flex; gap: 16px; font-size: 12px; opacity: .65; flex-wrap: wrap; justify-content: center; }
+  .tools button { background: none; border: 0; color: inherit; cursor: pointer; text-decoration: underline; font: inherit; }
+  #toast { position: fixed; right: 16px; top: 16px; background: rgba(0,0,0,.75);
+    border: 1px solid rgba(255,211,107,.5); padding: 7px 14px; border-radius: 8px; font-size: 12px; opacity: 0;
+    transition: opacity .4s; pointer-events: none; white-space: nowrap; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header>
+  <div id="title"></div>
+  <div id="sub"></div>
+  <div id="steps"></div>
+</header>
+<div id="toast"></div>
+<footer>
+  <button id="main"></button>
+  <div class="tools">
+    <span>空格键：开始 / 停 / 下一轮</span>
+    <span>上方标签可直接跳到某个奖项（仅演示用）</span>
+    <button id="full">全屏</button>
+    <button id="reset">清空演示记录</button>
+  </div>
+</footer>
+<script>
+(function () {
+  "use strict";
+  var PRIZES = [
+    { name: "三等奖", total: 20, per: 5, weight: 1 },
+    { name: "二等奖", total: 10, per: 5, weight: 2 },
+    { name: "一等奖", total: 3,  per: 1, weight: 3 },
+    { name: "特等奖", total: 1,  per: 1, weight: 4 }
+  ];
+  var ROUNDS = [];
+  PRIZES.slice().sort(function (a, b) { return a.weight - b.weight; }).forEach(function (p) {
+    var n = Math.ceil(p.total / p.per);
+    for (var i = 0; i < n; i++) ROUNDS.push({ prize: p, round: i + 1, rounds: n, count: Math.min(p.per, p.total - i * p.per) });
+  });
+
+  var SUR = "王李张刘陈杨赵黄周吴徐孙胡朱高林何郭马罗梁宋郑谢韩唐冯于董萧".split("");
+  var GIV = "伟,芳,娜,敏,静,磊,强,洋,艳,勇,军,杰,娟,涛,明,超,秀英,晓东,雨欣,子轩,浩然,梓涵,一鸣,思远,佳琪,俊辉,梦洁,天宇,欣怡".split(",");
+  var DEPT = ["研发部", "运营部", "市场部", "财务部", "仓储部", "客服部"];
+  var PEOPLE = [];
+  for (var i = 0; i < 300; i++) {
+    PEOPLE.push({ id: i, name: SUR[i % 30] + GIV[(i * 7 + Math.floor(i / 29)) % 29], dept: DEPT[i % 6], no: "No." + ("00" + (i + 1)).slice(-3) });
+  }
+
+  var KEY = "annual-lottery-demo-v1";
+  var store = { step: 0, results: {} };
+  var canSave = true;
+  try { var raw = localStorage.getItem(KEY); if (raw) store = JSON.parse(raw); } catch (e) { canSave = false; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { canSave = false; } }
+
+  var cv = document.getElementById("c"), ctx = cv.getContext("2d");
+  var W = 0, H = 0, DPR = 1;
+  var FONT = "PingFang SC, Microsoft YaHei, sans-serif";
+
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function ease(t) { t = clamp(t); return 1 - Math.pow(1 - t, 3); }
+  function smooth(t) { t = clamp(t); return t * t * (3 - 2 * t); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function rect(a, b, k) { return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), w: lerp(a.w, b.w, k), h: lerp(a.h, b.h, k) }; }
+  function mixColor(a, b, k) { return "rgb(" + [0, 1, 2].map(function (i) { return Math.round(lerp(a[i], b[i], k)); }).join(",") + ")"; }
+
+  function rr(g, x, y, w, h, r) {
+    g.beginPath(); g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+
+  var sprites = PEOPLE.map(function (p) {
+    var s = document.createElement("canvas"); s.width = 168; s.height = 80;
+    var g = s.getContext("2d");
+    rr(g, 2, 2, 164, 76, 12);
+    g.fillStyle = "rgba(150,20,30,.82)"; g.fill();
+    g.lineWidth = 2; g.strokeStyle = "rgba(255,205,100,.85)"; g.stroke();
+    g.fillStyle = "#ffe9b8"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = "bold 36px " + FONT; g.fillText(p.name, 84, 42);
+    return s;
+  });
+
+  // 同一张名字卡：mix=0 是球上的红卡，mix=1 是金色中奖卡
+  function drawCard(box, mix, p, glow, alpha) {
+    var w = box.w, h = box.h;
+    ctx.save(); ctx.translate(box.x, box.y); ctx.globalAlpha = alpha;
+    ctx.shadowColor = "rgba(255,190,50,.95)"; ctx.shadowBlur = glow;
+    var gr = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+    gr.addColorStop(0, mixColor([150, 20, 30], [255, 241, 196], mix));
+    gr.addColorStop(1, mixColor([150, 20, 30], [240, 171, 42], mix));
+    rr(ctx, -w / 2, -h / 2, w, h, Math.min(16, w * 0.08)); ctx.fillStyle = gr; ctx.fill();
+    ctx.shadowBlur = 0; ctx.lineWidth = 2; ctx.strokeStyle = "#ffd36b"; ctx.stroke();
+    var info = clamp((mix - 0.45) / 0.55);
+    ctx.fillStyle = mixColor([255, 233, 184], [110, 11, 20], clamp(mix * 1.4));
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "bold " + (w * 0.215) + "px " + FONT;
+    ctx.fillText(p.name, 0, -h * 0.1 * info);
+    if (info > 0) {
+      ctx.globalAlpha = alpha * info; ctx.font = (w * 0.095) + "px " + FONT;
+      ctx.fillText(p.dept + " · " + p.no, 0, h * 0.28);
+    }
+    ctx.restore();
+  }
+
+  var ball = [], rotY = 0, tilt = 0.28, speed = 0.18, zoom = 1, dim = 1, bcy = 0.55;
+  function wonBefore(step) {
+    var set = {};
+    Object.keys(store.results).forEach(function (k) {
+      if (+k < step) store.results[k].forEach(function (id) { set[id] = true; });
+    });
+    return set;
+  }
+  function allWon() {
+    var set = {};
+    Object.keys(store.results).forEach(function (k) { store.results[k].forEach(function (id) { set[id] = true; }); });
+    return set;
+  }
+  function buildBall() {
+    var won = wonBefore(store.step);
+    var list = PEOPLE.filter(function (p) { return !won[p.id]; });
+    var ga = Math.PI * (3 - Math.sqrt(5));
+    ball = list.map(function (p, i) {
+      var y = 1 - (i + 0.5) / list.length * 2, r = Math.sqrt(1 - y * y), a = ga * i;
+      return { id: p.id, x: Math.cos(a) * r, y: y, z: Math.sin(a) * r, sx: 0, sy: 0, ss: 1 };
+    });
+  }
+
+  var dust = [];
+  for (var d = 0; d < 170; d++) dust.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + 0.4, v: Math.random() * 0.03 + 0.008, p: Math.random() * 6.28 });
+  var sparks = [];
+  function burst(x, y, n, power) {
+    var colors = ["#ffd36b", "#fff3cf", "#ff6a4d", "#ffae2b"];
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * 6.283, s = Math.random() * power + 40;
+      sparks.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, c: colors[i % 4], r: Math.random() * 2.6 + 1 });
+    }
+  }
+
+  var state = "idle", winners = [], seq = null, letters = [], nameSize = 0, revealAt = 0, done = false, timers = [];
+
+  function randInt(n) {
+    var buf = new Uint32Array(1), limit = Math.floor(4294967296 / n) * n;
+    do { window.crypto.getRandomValues(buf); } while (buf[0] >= limit);
+    return buf[0] % n;
+  }
+  function pick(count) {
+    var won = allWon(), pool = PEOPLE.filter(function (p) { return !won[p.id]; }).map(function (p) { return p.id; });
+    var out = [];
+    while (out.length < count && pool.length) out.push(pool.splice(randInt(pool.length), 1)[0]);
+    return out;
+  }
+
+  // 为每位中奖人算出“把他的卡片转到正中”所需的球姿态，并排好时间线（毫秒）
+  function makeSeq() {
+    var single = winners.length === 1, grand = ROUNDS[store.step].prize.name === "特等奖";
+    var durations = single ? [grand ? 6500 : 4200] : [1800, 800, 700, 600, 550];
+    var s = { single: single, segs: [], v0: speed, fly: 550 };
+    var at = 0, rot = rotY, tl = tilt, TAU = Math.PI * 2;
+    winners.forEach(function (id, i) {
+      var q = ball.filter(function (b) { return b.id === id; })[0];
+      var T = durations[Math.min(i, durations.length - 1)];
+      var hold = single ? (grand ? 1000 : 750) : (i === 0 ? 350 : 260);
+      var delta = ((Math.atan2(-q.x, q.z) - rot) % TAU + TAU) % TAU;
+      if (i === 0) { var min = Math.max(speed * T / 1000 * 0.45, 2.5); while (delta < min) delta += TAU; }
+      else if (delta > Math.PI) delta -= TAU;
+      var seg = { id: id, a: at, b: at + T, c: at + T + hold, r0: rot, r1: rot + delta, t0: tl, t1: Math.atan2(q.y, Math.sqrt(q.x * q.x + q.z * q.z)) };
+      s.segs.push(seg); at = seg.c; rot = seg.r1; tl = seg.t1;
+    });
+    var last = s.segs[s.segs.length - 1];
+    if (single) { s.pull = last.c; s.shatter = last.c + 900 + 500; s.end = s.shatter + 2800; }
+    else { s.finalAt = last.c + s.fly + 250; s.end = s.finalAt + 800; }
+    return s;
+  }
+  function pose(t) {
+    for (var i = 0; i < seq.segs.length; i++) {
+      var g = seq.segs[i];
+      if (t < g.b) {
+        var u = clamp((t - g.a) / (g.b - g.a)), T = (g.b - g.a) / 1000;
+        var rot = i === 0
+          ? g.r0 + seq.v0 * T * (u - 2 * u * u + u * u * u) + (g.r1 - g.r0) * smooth(u) // 从当前转速平滑减速到停
+          : lerp(g.r0, g.r1, smooth(u));
+        return { rot: rot, tilt: lerp(g.t0, g.t1, smooth(u)) };
+      }
+      if (t < g.c || i === seq.segs.length - 1) return { rot: g.r1 + Math.max(0, t - g.c - 900) / 1000 * 0.08, tilt: g.t1 };
+    }
+  }
+
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+  function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
+  function startReveal(instant) {
+    clearTimers();
+    seq = makeSeq(); done = !!instant;
+    revealAt = performance.now() - (instant ? 100000 : 0);
+    letters = []; if (seq.single) buildLetters(PEOPLE[winners[0]].name);
+    if (instant) return;
+    // 锁定瞬间只靠光框闪动提示，不放礼花，避免挡住名字
+    if (seq.single) {
+      later(seq.shatter, function () { burst(W / 2, H * 0.54, 90, 420); });
+      [2200, 2700, 3300].forEach(function (t, i) {
+        later(seq.shatter + t, function () { burst(W * (0.25 + 0.25 * i), H * (i === 1 ? 0.25 : 0.38), 140, 380); });
+      });
+    } else {
+      later(seq.end, function () { winners.forEach(function (_, i) { var b = bigBox(i); burst(b.x, b.y - b.h / 2, 50, 280); }); });
+    }
+  }
+
+  function buildLetters(name) {
+    nameSize = Math.floor(Math.min(W * 0.8 / name.length, H * 0.3));
+    var o = document.createElement("canvas"); o.width = W; o.height = H;
+    var g = o.getContext("2d");
+    g.font = "bold " + nameSize + "px " + FONT;
+    g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff";
+    g.fillText(name, W / 2, H * 0.54);
+    var data = g.getImageData(0, 0, W, H).data, gap = Math.max(4, Math.round(nameSize / 42));
+    letters = [];
+    for (var y = 0; y < H; y += gap) for (var x = 0; x < W; x += gap) {
+      if (data[(y * W + x) * 4 + 3] > 128) {
+        letters.push({ u: Math.random() - 0.5, v: Math.random() - 0.5, m: 0.3 + Math.random() * 1.1, tx: x, ty: y, d: Math.random() * 600, r: gap * 0.42 });
+      }
+    }
+  }
+
+  function frontBox(R, grow) {
+    var k = 2.6 / 1.6 * R / 300 * 0.82;
+    return { x: W / 2, y: H * bcy, w: 74 * k * grow, h: 35 * k * grow };
+  }
+  function rowBox(i, maxW, ratio, gap, y) {
+    var n = winners.length, w = Math.min(maxW, (W - 48 - gap * (n - 1)) / n);
+    var left = (W - (w * n + gap * (n - 1))) / 2;
+    return { x: left + i * (w + gap) + w / 2, y: y, w: w, h: w * ratio };
+  }
+  function slotBox(i) { return rowBox(i, 132, 0.62, 12, H - 142); }
+  function bigBox(i) { return rowBox(i, 200, 1.35, 18, H * 0.56); }
+
+  function drawMulti(t, R) {
+    var showSlots = 1 - clamp((t - seq.finalAt) / 300);
+    if (showSlots > 0) winners.forEach(function (_, i) {
+      var s = slotBox(i);
+      ctx.save(); ctx.globalAlpha = 0.6 * showSlots; ctx.setLineDash([6, 5]); ctx.strokeStyle = "#ffd36b"; ctx.lineWidth = 1.5;
+      rr(ctx, s.x - s.w / 2, s.y - s.h / 2, s.w, s.h, 10); ctx.stroke();
+      ctx.fillStyle = "#ffd36b"; ctx.font = "bold 24px " + FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("?", s.x, s.y); ctx.restore();
+    });
+    seq.segs.forEach(function (g, i) {
+      if (t < g.b) return;
+      var grow = 1 + 0.65 * ease((t - g.b) / 220);
+      var lit = ease((t - g.b) / (g.c - g.b));
+      var fly = smooth((t - g.c) / seq.fly), fin = smooth((t - seq.finalAt) / 800);
+      var box = frontBox(R, grow);
+      if (fly > 0) box = rect(box, slotBox(i), fly);
+      if (fin > 0) box = rect(slotBox(i), bigBox(i), fin);
+      drawCard(box, lerp(0.3 * lit, 1, fly), PEOPLE[g.id], lerp(34, 14, fly) + 20 * fin, 1);
+    });
+  }
+
+  function drawSingle(t, R, now) {
+    var g = seq.segs[0]; if (t < g.b) return;
+    var p = PEOPLE[g.id];
+    var big = { x: W / 2, y: H * 0.54, w: Math.min(W * 0.56, 440), h: Math.min(W * 0.56, 440) * 0.6 };
+    var grow = 1 + 0.65 * ease((t - g.b) / 260);
+    var pull = smooth((t - seq.pull) / 900);
+    var box = rect(frontBox(R, grow), big, pull);
+    var after = t - seq.shatter;
+    if (after < 260) drawCard(box, lerp(0.3 * ease((t - g.b) / 700), 1, pull), p, 34 + 26 * pull, 1 - clamp(after / 260));
+    if (after < 0) return;
+    ctx.fillStyle = "#ffd36b";
+    letters.forEach(function (l) {
+      var k = smooth((after - l.d * 0.5) / 1800);
+      var fx = big.x + l.u * big.w, fy = big.y + l.v * big.h;       // 起点：卡片上的某一点
+      var mx = fx + l.u * W * 0.75 * l.m, my = fy + l.v * H * 0.75 * l.m; // 先向外炸开
+      var x = (1 - k) * (1 - k) * fx + 2 * (1 - k) * k * mx + k * k * l.tx;
+      var y = (1 - k) * (1 - k) * fy + 2 * (1 - k) * k * my + k * k * l.ty;
+      ctx.globalAlpha = clamp(after / 200);
+      ctx.beginPath(); ctx.arc(x + Math.sin(now / 260 + l.tx) * 1.2 * k, y, l.r, 0, 6.283); ctx.fill();
+    });
+    var a = ease((after - 2000) / 800);
+    if (a > 0) {
+      ctx.globalAlpha = a; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(255,170,30,1)"; ctx.shadowBlur = 40;
+      ctx.fillStyle = "#fff0c0"; ctx.font = "bold " + nameSize + "px " + FONT;
+      ctx.fillText(p.name, W / 2, H * 0.54); ctx.shadowBlur = 0;
+      ctx.font = "22px " + FONT;
+      ctx.fillText(p.dept + "  ·  " + p.no, W / 2, H * 0.54 + nameSize * 0.75);
+    }
+  }
+
+  function drawFinder(R, lockAge) {
+    var f = frontBox(R, 1.95), pulse = lockAge >= 0 ? 1 - clamp(lockAge / 350) : 0;
+    var w = f.w * (1 + pulse * 0.25), h = f.h * (1 + pulse * 0.25), L = Math.min(w, h) * 0.32;
+    ctx.save(); ctx.translate(f.x, f.y); ctx.globalAlpha = 0.9; ctx.lineWidth = 3 + pulse * 3;
+    ctx.strokeStyle = "#ffe9a8"; ctx.shadowColor = "#ffb21f"; ctx.shadowBlur = 14 + pulse * 30;
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c) {
+      ctx.beginPath(); ctx.moveTo(c[0] * w / 2, c[1] * (h / 2 - L)); ctx.lineTo(c[0] * w / 2, c[1] * h / 2);
+      ctx.lineTo(c[0] * (w / 2 - L), c[1] * h / 2); ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, 0.05); last = now;
+    var reveal = state === "reveal", t = reveal ? now - revealAt : 0;
+    var locking = reveal && (seq.single ? t < seq.pull : t < seq.finalAt);
+    var tZoom = state === "spin" ? 1.12 : !reveal ? 1 : locking ? (seq.single ? 1.05 : 0.76) : 0.7;
+    var tDim = !reveal ? 1 : locking ? 0.62 : 0.12;
+    var tCy = locking && !seq.single ? 0.45 : 0.55;
+    var k = Math.min(1, dt * 3);
+    zoom += (tZoom - zoom) * k; dim += (tDim - dim) * k; bcy += (tCy - bcy) * k;
+    if (reveal) { var ps = pose(t); rotY = ps.rot; tilt = ps.tilt; }
+    else {
+      speed += ((state === "spin" ? 3.6 : 0.18) - speed) * Math.min(1, dt * 2.2);
+      rotY += speed * dt;
+      tilt += (0.28 + Math.sin(now / 4000) * 0.12 - tilt) * k;
+    }
+
+    var bg = ctx.createRadialGradient(W / 2, H * 0.55, 0, W / 2, H * 0.55, Math.max(W, H) * 0.75);
+    bg.addColorStop(0, "#4d0b1a"); bg.addColorStop(1, "#10020a");
+    ctx.globalAlpha = 1; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    dust.forEach(function (p) {
+      p.y -= p.v * dt * (state === "spin" ? 6 : 1); if (p.y < 0) p.y += 1;
+      ctx.globalAlpha = 0.25 + 0.5 * Math.abs(Math.sin(now / 900 + p.p));
+      ctx.fillStyle = "#ffcf6a"; ctx.beginPath(); ctx.arc(p.x * W, p.y * H, p.r, 0, 6.283); ctx.fill();
+    });
+
+    var R = Math.min(W, H) * 0.33 * zoom;
+    var cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(tilt), sx = Math.sin(tilt);
+    var pts = ball.map(function (b) {
+      var x = b.x * cy + b.z * sy, z = -b.x * sy + b.z * cy;
+      var y = b.y * cx - z * sx, z2 = b.y * sx + z * cx;
+      var s = 2.6 / (2.6 - z2);
+      b.sx = W / 2 + x * R * s; b.sy = H * bcy + y * R * s; b.ss = s;
+      return { b: b, z: z2 };
+    }).sort(function (a, b) { return a.z - b.z; });
+    pts.forEach(function (q) {
+      var seg = reveal ? seq.segs.filter(function (g) { return g.id === q.b.id; })[0] : null;
+      var s = q.b.ss * R / 300 * 0.82, w = 74 * s, h = 35 * s;
+      var alpha = (0.1 + 0.9 * Math.pow((q.z + 1) / 2, 1.8)) * dim;
+      if (seg && t >= seg.b) { // 这张卡已经被取走，在球上留下空位
+        ctx.save(); ctx.globalAlpha = Math.max(0, q.z) * (locking ? 0.8 : 0.15); ctx.setLineDash([4, 3]); ctx.strokeStyle = "#ffd36b";
+        rr(ctx, q.b.sx - w / 2, q.b.sy - h / 2, w, h, 6); ctx.stroke(); ctx.restore();
+        return;
+      }
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(sprites[q.b.id], q.b.sx - w / 2, q.b.sy - h / 2, w, h);
+    });
+
+    if (state === "spin") drawFinder(R, -1);
+    if (reveal) {
+      var lastSeg = seq.segs[seq.segs.length - 1];
+      if (t < lastSeg.c) {
+        var age = -1; seq.segs.forEach(function (g) { if (t >= g.b) age = t - g.b; });
+        drawFinder(R, age);
+      }
+      if (seq.single) drawSingle(t, R, now); else drawMulti(t, R);
+      if (!done && t >= seq.end) { done = true; ui(); }
+    }
+
+    sparks = sparks.filter(function (s) { return s.life > 0; });
+    sparks.forEach(function (s) {
+      s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 190 * dt; s.vx *= 0.985; s.life -= dt * 0.65;
+      ctx.globalAlpha = Math.max(0, s.life); ctx.fillStyle = s.c;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  function ui() {
+    var r = ROUNDS[store.step], next = ROUNDS[store.step + 1];
+    $("title").textContent = r.prize.name;
+    $("sub").textContent = "第 " + r.round + " / " + r.rounds + " 轮 · 本轮 " + r.count + " 人　　" +
+      (next ? "下一轮：" + next.prize.name + " 第 " + next.round + " 轮" : "这是最后一轮");
+    var box = $("steps"); box.innerHTML = "";
+    PRIZES.forEach(function (p) {
+      var b = document.createElement("button");
+      b.className = "step" + (r.prize === p ? " on" : "");
+      b.textContent = p.name + " " + p.total + "名";
+      b.onclick = function () {
+        if (state === "spin") return;
+        var idx = 0, found = false;
+        ROUNDS.forEach(function (q, i) { if (!found && q.prize === p && !store.results[i]) { idx = i; found = true; } });
+        if (!found) ROUNDS.forEach(function (q, i) { if (!found && q.prize === p) { idx = i; found = true; } });
+        go(idx); b.blur();
+      };
+      box.appendChild(b);
+    });
+    var m = $("main"), busy = state === "reveal" && !done;
+    m.disabled = busy || (state === "reveal" && !next);
+    m.textContent = state === "idle" ? "开始抽奖" : state === "spin" ? "停" : busy ? "揭晓中" : next ? "下一轮" : "抽奖结束";
+  }
+  function go(step) {
+    clearTimers();
+    store.step = step; save();
+    buildBall(); letters = []; sparks = []; seq = null;
+    if (store.results[step]) { winners = store.results[step]; state = "reveal"; startReveal(true); }
+    else { winners = []; state = "idle"; }
+    ui();
+  }
+  var toastTimer;
+  function toast(msg) {
+    $("toast").textContent = msg; $("toast").className = "show";
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { $("toast").className = ""; }, 3200);
+  }
+  function act() {
+    if (state === "idle") { state = "spin"; }
+    else if (state === "spin") {
+      winners = pick(ROUNDS[store.step].count);
+      store.results[store.step] = winners; save(); // 先定结果、先保存，再播动画
+      state = "reveal"; startReveal(false);
+      toast(canSave ? "中奖名单已保存" : "当前预览环境无法保存记录");
+    } else if (done && ROUNDS[store.step + 1]) { go(store.step + 1); }
+    ui();
+  }
+  $("main").onclick = function () { act(); this.blur(); };
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "Space") { e.preventDefault(); if (!e.repeat) act(); }
+  });
+  $("full").onclick = function () {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+    this.blur();
+  };
+  $("reset").onclick = function () { store = { step: 0, results: {} }; go(0); toast("演示记录已清空"); this.blur(); };
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * DPR; cv.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (state === "reveal" && seq && seq.single) buildLetters(PEOPLE[winners[0]].name);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  if (!ROUNDS[store.step]) store = { step: 0, results: {} };
+  var resumed = Object.keys(store.results).length > 0;
+  go(store.step);
+  if (resumed) toast("已从上次进度恢复");
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

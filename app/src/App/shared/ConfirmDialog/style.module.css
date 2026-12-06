@@ -1,0 +1,5 @@
+.mask { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(38, 0, 7, .72); padding: 16px; }
+.box { composes: panel from '../theme.module.css'; max-width: 520px; padding: 26px 28px; line-height: 1.8; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 18px; position: relative; }
+.cancel { composes: ghost from '../theme.module.css'; padding: 7px 22px; }
+.confirm { composes: solid from '../theme.module.css'; padding: 8px 24px 8px 28px; }

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>年会抽奖 · 界面风格样稿</title>
+<!-- 一次性样稿：用于挑选视觉方向，不是正式代码。数据全部虚构。 -->
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; background: #12030a; }
+#stage { position: fixed; inset: 0; overflow: hidden; }
+#dust { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; }
+button { font: inherit; cursor: pointer; color: inherit; background: none; border: 0; }
+
+/* 切换条 */
+#bar { position: fixed; z-index: 20; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 14px; align-items: center; padding: 7px 12px; border-radius: 30px; background: rgba(0,0,0,.72); border: 1px solid #ffffff22; font: 13px "PingFang SC","Microsoft YaHei",sans-serif; color: #eee; white-space: nowrap; }
+#bar .g { display: flex; gap: 4px; }
+#bar button { padding: 4px 12px; border-radius: 16px; color: #ccc; }
+#bar button.on { background: #ffd36b; color: #3a0710; font-weight: 700; }
+#bar i { width: 1px; height: 16px; background: #ffffff33; }
+body.clean #bar { display: none; }
+
+/* ============ A 鎏金典藏 ============ */
+.a { --gold: #d9b26a; --gold2: #f4e1b5; --ink: #efe3cf; color: var(--ink); font-family: "Songti SC","STSong","SimSun",serif;
+  background: radial-gradient(120% 90% at 78% 20%, #4a0d1a 0%, #240610 45%, #10030a 100%); }
+.a::before { content: ""; position: absolute; inset: 2.6vh 2vw; border: 1px solid #d9b26a55; pointer-events: none; }
+.a::after { content: ""; position: absolute; inset: calc(2.6vh + 6px) calc(2vw + 6px); border: 1px solid #d9b26a22; pointer-events: none; }
+.a .cap { font-family: "Didot","Bodoni 72","Times New Roman",serif; letter-spacing: .55em; font-size: 1.5vh; color: var(--gold); text-transform: uppercase; }
+.a .foil { background: linear-gradient(100deg, #b88a44 0%, #fbeec6 38%, #c99a50 62%, #f7e4b0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.a .rule { height: 1px; background: linear-gradient(90deg, var(--gold), transparent); }
+.a .btn { border: 1px solid var(--gold); padding: 1.7vh 4.2vw; letter-spacing: .5em; padding-left: calc(4.2vw + .5em); color: var(--gold2); font-size: 2.2vh; position: relative; }
+.a .btn.solid { background: linear-gradient(100deg, #b88a44, #f4e1b5 45%, #c99a50); color: #34080f; border-color: #f4e1b5; font-weight: 700; }
+.a-home { padding: 10vh 8vw; justify-content: space-between; }
+.a-home .main { flex: 1; display: grid; grid-template-columns: 1.15fr .85fr; gap: 6vw; align-items: center; }
+.a-home h1 { font-size: 12.5vh; line-height: 1.16; letter-spacing: .12em; font-weight: 900; }
+.a-home p { margin-top: 3vh; font-size: 2.1vh; line-height: 2.2; opacity: .72; max-width: 30em; font-family: "PingFang SC","Microsoft YaHei",sans-serif; }
+.a-menu { border-top: 1px solid #d9b26a66; }
+.a-menu div { display: grid; grid-template-columns: 4vw 1fr auto; align-items: center; padding: 3.4vh .4vw; border-bottom: 1px solid #d9b26a44; transition: background .3s, padding .3s; cursor: pointer; }
+.a-menu div:hover { background: linear-gradient(90deg, #d9b26a1f, transparent); padding-left: 1.4vw; }
+.a-menu em { font-style: normal; font-family: "Didot","Times New Roman",serif; color: var(--gold); font-size: 2.6vh; }
+.a-menu b { font-size: 3.8vh; letter-spacing: .2em; }
+.a-menu small { display: block; font-size: 1.6vh; opacity: .6; margin-top: .8vh; font-family: "PingFang SC",sans-serif; letter-spacing: 0; font-weight: 400; }
+.a-menu span { color: var(--gold); font-size: 3vh; }
+.a-head { padding: 8vh 8vw 2vh; display: flex; justify-content: space-between; align-items: flex-end; }
+.a-head h2 { font-size: 6vh; letter-spacing: .18em; margin-top: 1.2vh; }
+.a-list { padding: 1vh 8vw; flex: 1; }
+.a-row { display: grid; grid-template-columns: 5vw 1.6fr .8fr 1.2fr auto; align-items: center; gap: 1.5vw; padding: 2.9vh 0; border-bottom: 1px solid #d9b26a33; }
+.a-row em { font-style: normal; font-family: "Didot","Times New Roman",serif; font-size: 4.2vh; color: #d9b26a88; }
+.a-row b { font-size: 3.4vh; letter-spacing: .14em; display: block; }
+.a-row small, .a-row .meta { font: 1.6vh "PingFang SC",sans-serif; opacity: .6; display: block; margin-top: .8vh; }
+.a-track { height: 1px; background: #d9b26a33; position: relative; margin-top: 1.4vh; }
+.a-track u { position: absolute; left: 0; top: -1px; height: 3px; background: var(--gold); }
+.a-row .ops { display: flex; gap: 1.6vw; font: 1.7vh "PingFang SC",sans-serif; color: var(--gold2); }
+.a-row .ops .go { border: 1px solid var(--gold); padding: .7vh 1.6vw; letter-spacing: .3em; }
+.a-title { text-align: center; padding-top: 7.5vh; }
+.a-title h2 { font-size: 8.4vh; letter-spacing: .4em; padding-left: .4em; margin-top: .8vh; }
+.a-title .sub { display: inline-flex; gap: 1.4vw; align-items: center; margin-top: 1.4vh; font: 1.8vh "PingFang SC",sans-serif; opacity: .75; }
+.a-title .sub::before, .a-title .sub::after { content: ""; width: 7vw; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+.a-title .sub::after { transform: scaleX(-1); }
+.a-cards { flex: 1; display: flex; justify-content: center; align-items: center; gap: 1.8vw; }
+.a-card { width: 14.4vw; height: 38vh; background: linear-gradient(165deg, #fbf3df, #e8d3a4); color: #47101a; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; box-shadow: 0 3vh 6vh #0009; animation: rise .8s both cubic-bezier(.2,.8,.2,1); }
+.a-card::before { content: ""; position: absolute; inset: 8px; border: 1px solid #8a6326; }
+.a-card::after { content: "◆"; position: absolute; top: 2.6vh; color: #8a6326; font-size: 1.4vh; }
+.a-card b { writing-mode: vertical-rl; font-size: 5vh; letter-spacing: .35em; }
+.a-card small { position: absolute; bottom: 3vh; font-size: 1.7vh; letter-spacing: .4em; padding-left: .4em; color: #8a6326; }
+.a-foot { display: flex; justify-content: center; padding-bottom: 12vh; }
+.a-groups { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); margin: 3vh 6vw 12vh; }
+.a-group { padding: 1vh 2vw; border-left: 1px solid #d9b26a44; }
+.a-group:last-child { border-right: 1px solid #d9b26a44; }
+.a-group h3 { text-align: center; font-size: 3.2vh; letter-spacing: .3em; margin-bottom: .6vh; }
+.a-group i { display: block; text-align: center; font: italic 1.6vh "Didot",serif; color: var(--gold); margin-bottom: 2vh; }
+.a-names { display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 2.4vh; text-align: center; font-size: 2.5vh; letter-spacing: .08em; }
+
+/* ============ B 流光舞台 ============ */
+.b { color: #fff3dc; font-family: "PingFang SC","Microsoft YaHei",sans-serif;
+  background: radial-gradient(60% 45% at 50% 108%, #8a1f2c 0%, transparent 70%), radial-gradient(90% 70% at 50% -10%, #5a0f22 0%, transparent 65%), #14040c; }
+.b .beam { position: absolute; top: -22vh; width: 30vw; height: 130vh; background: linear-gradient(180deg, #ffd98a33, #ffd98a08 60%, transparent); clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%); filter: blur(14px); transform-origin: 50% 0; pointer-events: none; animation: sway 9s ease-in-out infinite alternate; }
+.b .beam.l { left: 0; --r: 22deg; } .b .beam.r { right: 0; --r: -22deg; animation-delay: -4s; } .b .beam.m { left: 35vw; --r: 0deg; opacity: .6; animation-delay: -7s; }
+.b .floor { position: absolute; left: -20vw; right: -20vw; bottom: 0; height: 36vh; background: repeating-linear-gradient(90deg, #ffd36b18 0 1px, transparent 1px 5vw), repeating-linear-gradient(0deg, #ffd36b18 0 1px, transparent 1px 5vh); transform: perspective(50vh) rotateX(62deg); transform-origin: bottom; mask-image: linear-gradient(transparent, #000); -webkit-mask-image: linear-gradient(transparent, #000); }
+.b .glass { background: linear-gradient(150deg, #ffffff1c, #ffffff07); border: 1px solid #ffe2a833; border-radius: 2.4vh; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 #ffffff33, 0 3vh 7vh #0007; }
+.b .grad { background: linear-gradient(180deg, #fffaf0 15%, #ffd375 55%, #e8962a); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 3vh #ffab3a66); }
+.b .pill { display: inline-block; font-size: 1.5vh; letter-spacing: .35em; padding: .8vh 1.4vw .8vh calc(1.4vw + .35em); border-radius: 5vh; border: 1px solid #ffd36b66; color: #ffd98a; background: #ffd36b14; }
+.b .btn { padding: 1.9vh 3.8vw; border-radius: 6vh; font-size: 2.3vh; font-weight: 700; letter-spacing: .24em; border: 1px solid #ffe2a855; background: #ffffff0f; }
+.b .btn.solid { color: #451005; border: 0; background: linear-gradient(180deg, #fff0c4, #ffc24a 55%, #ee9318); box-shadow: 0 0 0 .7vh #ffb53a22, 0 1.4vh 4vh #ff9d1f77; }
+.b-home { align-items: center; justify-content: center; text-align: center; gap: 3vh; padding-bottom: 4vh; }
+.b-home h1 { font-size: 13vh; font-weight: 900; letter-spacing: .1em; line-height: 1.1; }
+.b-home p { font-size: 2.1vh; opacity: .75; letter-spacing: .12em; }
+.b-feats { display: flex; gap: 2vw; margin: 1.5vh 0; }
+.b-feats > div { width: 25vw; padding: 2.8vh 2vw; text-align: left; display: flex; gap: 1.4vw; align-items: center; }
+.b-feats svg { width: 7vh; height: 7vh; flex-shrink: 0; filter: drop-shadow(0 0 1vh #ffb53a88); }
+.b-feats b { font-size: 2.6vh; display: block; margin-bottom: .8vh; color: #ffdf9a; }
+.b-feats span { font-size: 1.6vh; opacity: .7; line-height: 1.8; display: block; }
+.b-btns { display: flex; gap: 1.4vw; }
+.b-head { padding: 6vh 6vw 3vh; display: flex; justify-content: space-between; align-items: center; position: relative; }
+.b-head h2 { font-size: 5vh; letter-spacing: .12em; margin-top: 1.4vh; }
+.b-grid { padding: 0 6vw; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; position: relative; }
+.b-tile { padding: 3vh 2vw; height: 46vh; display: flex; flex-direction: column; }
+.b-tile h3 { font-size: 3.2vh; margin: 2vh 0 .8vh; }
+.b-tile .meta { font-size: 1.6vh; opacity: .65; }
+.b-ring { --p: 0; width: 14vh; height: 14vh; border-radius: 50%; margin: auto; display: grid; place-items: center; background: radial-gradient(closest-side, #2c0a14 78%, transparent 80% 100%), conic-gradient(#ffc24a calc(var(--p)*1%), #ffffff18 0); box-shadow: 0 0 4vh #ffab3a33; }
+.b-ring b { font-size: 3vh; color: #ffdf9a; }
+.b-tile .ops { display: flex; justify-content: space-between; align-items: center; font-size: 1.6vh; opacity: .9; }
+.b-tile .ops .go { padding: 1.1vh 2vw; border-radius: 4vh; background: linear-gradient(180deg, #fff0c4, #ffb838); color: #451005; font-weight: 700; letter-spacing: .2em; }
+.b-title { text-align: center; padding-top: 4.5vh; position: relative; }
+.b-title h2 { font-size: 9vh; font-weight: 900; letter-spacing: .2em; padding-left: .2em; }
+.b-title .sub { margin-top: .6vh; font-size: 1.8vh; opacity: .75; letter-spacing: .1em; }
+.b-cards { flex: 1; display: flex; justify-content: center; align-items: center; gap: 1.6vw; position: relative; perspective: 1200px; }
+.b-card { width: 15vw; height: 35vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vh; position: relative; animation: rise .8s both cubic-bezier(.2,.8,.2,1); -webkit-box-reflect: below 1.2vh linear-gradient(transparent 70%, #0000002e); }
+.b-card::before { content: ""; position: absolute; inset: -1px; border-radius: 2.4vh; padding: 1.5px; background: linear-gradient(160deg, #fff2c8, #ffb23a 35%, transparent 60%, #ffcf6e); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.b-card .ava { width: 10vh; height: 10vh; border-radius: 50%; display: grid; place-items: center; font-size: 4.6vh; font-weight: 800; color: #55160a; background: linear-gradient(160deg, #fff4d4, #ffbb42); box-shadow: 0 0 3.4vh #ffb53aaa; }
+.b-card b { font-size: 4vh; letter-spacing: .12em; }
+.b-card small { font-size: 1.6vh; color: #ffd98a; letter-spacing: .4em; padding-left: .4em; }
+.b-foot { display: flex; justify-content: center; padding-bottom: 11vh; position: relative; }
+.b-groups { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6vw; margin: 3vh 5vw 11vh; position: relative; }
+.b-group { padding: 2.4vh 1.2vw; }
+.b-group header { display: flex; justify-content: space-between; align-items: baseline; padding: 0 .4vw 1.8vh; }
+.b-group h3 { font-size: 3vh; color: #ffdf9a; }
+.b-group header span { font-size: 1.6vh; opacity: .6; }
+.b-names { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2vh .6vw; }
+.b-names span { text-align: center; padding: 1.5vh 0; border-radius: 1.2vh; background: #ffffff12; border: 1px solid #ffe2a822; font-size: 2.1vh; }
+
+/* ============ C 新中式盛宴 ============ */
+.c { --gold: #f3cd7c; color: #fdeccb; font-family: "STKaiti","KaiTi","Kaiti SC",serif;
+  background: radial-gradient(70% 65% at 50% 45%, #a5141f 0%, #75101c 45%, #3f0710 100%); }
+.c .lattice { position: absolute; inset: 0; opacity: .09; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M0 32h16V16h32v32H32V32M32 0v16M64 32H48M32 64V48' fill='none' stroke='%23f3cd7c' stroke-width='2'/%3E%3C/svg%3E"); }
+.c .cloud { position: absolute; width: 34vw; opacity: .22; pointer-events: none; }
+.c .cloud.tl { left: -3vw; top: 3vh; } .c .cloud.br { right: -3vw; bottom: 6vh; transform: scaleX(-1); }
+.c .lantern { position: absolute; top: -1vh; width: 9vh; transform-origin: 50% 0; animation: swing 4.5s ease-in-out infinite alternate; filter: drop-shadow(0 0 3vh #ff7a2f88); }
+.c .lantern.l { left: 7vw; } .c .lantern.r { right: 7vw; animation-delay: -2s; }
+.c .gold { background: linear-gradient(180deg, #fff2c9 20%, #f0bf55 60%, #c98a2c); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 .5vh 0 #3a050a99); }
+.c .frame { border: 2px solid var(--gold); position: relative; box-shadow: inset 0 0 0 5px #6d0d17, inset 0 0 0 6px #f3cd7c88, 0 2.4vh 5vh #0006; }
+.c .btn { font-size: 2.8vh; letter-spacing: .4em; padding: 1.5vh 3.6vw 1.5vh calc(3.6vw + .4em); border: 2px solid var(--gold); border-radius: 1vh; background: #5c0a13; box-shadow: inset 0 0 0 3px #5c0a13, inset 0 0 0 4px #f3cd7c77; }
+.c .btn.solid { background: linear-gradient(180deg, #ffeab0, #eab04a); color: #6b0c13; font-weight: 700; box-shadow: inset 0 0 0 3px #f6d585, inset 0 0 0 4px #8f1a1f88, 0 1.4vh 3vh #0006; }
+.c .seal { display: inline-grid; place-items: center; background: #c8261f; color: #fff1d6; border-radius: .8vh; padding: .6vh .8vw; font-size: 1.7vh; letter-spacing: .1em; box-shadow: inset 0 0 0 2px #fff1d655; transform: rotate(-4deg); }
+.c-home { align-items: center; justify-content: center; text-align: center; gap: 4.5vh; padding-bottom: 5vh; }
+.c-moon { width: 60vh; height: 60vh; border-radius: 50%; border: 2px solid #f3cd7c; box-shadow: 0 0 0 1.1vh #f3cd7c18, 0 0 0 1.3vh #f3cd7c66, inset 0 0 9vh #ffb45a33; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vh; position: relative; background: radial-gradient(closest-side, #8e1220cc, #6c0d19aa); }
+.c-moon h1 { font-size: 11.5vh; line-height: 1.18; letter-spacing: .14em; padding-left: .14em; }
+.c-moon p { font-size: 2.3vh; letter-spacing: .5em; padding-left: .5em; opacity: .85; }
+.c-home .btns { display: flex; gap: 1.6vw; position: relative; }
+.c .c-couplet { position: absolute; top: 24vh; writing-mode: vertical-rl; white-space: nowrap; font-size: 3.8vh; letter-spacing: .42em; padding: 3.4vh 1.4vh 2vh; background: linear-gradient(180deg, #b5161f, #8c101b); color: #ffe3a3; }
+.c .c-couplet.l { left: 11vw; } .c .c-couplet.r { right: 11vw; }
+.c-head { padding: 7vh 8vw 3vh; display: flex; justify-content: space-between; align-items: center; position: relative; }
+.c-head h2 { font-size: 6.4vh; letter-spacing: .3em; }
+.c-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4vw; padding: 1vh 8vw; position: relative; }
+.c-tile { height: 47vh; background: linear-gradient(180deg, #8f121f, #5e0a14); padding: 3.4vh 2vw; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.c-tile h3 { font-size: 4vh; margin: 3vh 0 1.4vh; letter-spacing: .15em; }
+.c-tile .meta { font-size: 2vh; opacity: .8; line-height: 2; }
+.c-tile .seal { position: absolute; right: 1.2vw; top: 2vh; }
+.c-tile .fu { width: 11vh; height: 11vh; display: grid; place-items: center; transform: rotate(45deg); border: 2px solid var(--gold); background: #b3181f; margin-top: 1.5vh; }
+.c-tile .fu b { transform: rotate(-45deg); font-size: 5.6vh; color: #ffe3a3; }
+.c-tile .btn { margin-top: auto; font-size: 2.2vh; padding-top: 1vh; padding-bottom: 1vh; }
+.c-tile .ops { font-size: 1.8vh; opacity: .75; margin-top: 1.6vh; display: flex; gap: 1.4vw; }
+.c-title { text-align: center; padding-top: 5vh; position: relative; }
+.c-title .plaque { display: inline-block; padding: 1vh 5vw 1.4vh; background: linear-gradient(180deg, #7c0d18, #5a0912); }
+.c-title h2 { font-size: 7.6vh; letter-spacing: .4em; padding-left: .4em; }
+.c-title .sub { margin-top: 1.6vh; font-size: 2.2vh; letter-spacing: .2em; opacity: .85; }
+.c-cards { flex: 1; display: flex; justify-content: center; align-items: center; gap: 1.8vw; position: relative; }
+.c-card { width: 14vw; height: 40vh; background: linear-gradient(180deg, #c81e22, #94101b); border-radius: 1.2vh; border: 2px solid var(--gold); box-shadow: inset 0 0 0 4px #a8161d, inset 0 0 0 5px #f3cd7c77, 0 2.6vh 5vh #0007; display: flex; flex-direction: column; align-items: center; position: relative; overflow: hidden; animation: rise .8s both cubic-bezier(.2,.8,.2,1); }
+.c-card .flap { width: 150%; height: 13vh; border-radius: 0 0 50% 50%; background: linear-gradient(180deg, #e8343055, #b3151d); border-bottom: 2px solid var(--gold); }
+.c-card .coin { width: 8.4vh; height: 8.4vh; margin-top: -4.4vh; border-radius: 50%; display: grid; place-items: center; font-size: 4.6vh; color: #7a0e14; background: radial-gradient(circle at 35% 30%, #fff4cf, #eab04a 70%); box-shadow: 0 .6vh 1.4vh #0006; }
+.c-card b { font-size: 4.8vh; margin-top: 4vh; letter-spacing: .1em; color: #fff0c8; }
+.c-card small { margin-top: auto; margin-bottom: 3vh; font-size: 2.2vh; letter-spacing: .4em; padding-left: .4em; color: var(--gold); }
+.c-foot { display: flex; justify-content: center; padding-bottom: 11vh; position: relative; }
+.c-groups { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.2vw; margin: 3vh 6vw 11vh; position: relative; }
+.c-scroll { background: linear-gradient(180deg, #fbeccb, #efd6a0); color: #6b0c13; position: relative; padding: 3.2vh 1.2vw; box-shadow: 0 2vh 4vh #0006; }
+.c-scroll::before, .c-scroll::after { content: ""; position: absolute; left: -.8vw; right: -.8vw; height: 1.8vh; border-radius: 1vh; background: linear-gradient(180deg, #ffdf95, #b97f2b); }
+.c-scroll::before { top: -.9vh; } .c-scroll::after { bottom: -.9vh; }
+.c-scroll h3 { text-align: center; font-size: 3.6vh; letter-spacing: .3em; padding-bottom: 1.6vh; margin-bottom: 2.2vh; border-bottom: 1px solid #9a1a1f66; }
+.c-names { display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 2.5vh; text-align: center; font-size: 2.8vh; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(6vh) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes sway { from { transform: rotate(calc(var(--r) - 6deg)); } to { transform: rotate(calc(var(--r) + 6deg)); } }
+@keyframes swing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<canvas id="dust"></canvas>
+<div id="bar">
+  <span class="g" id="themes"><button data-t="a">A 鎏金典藏</button><button data-t="b">B 流光舞台</button><button data-t="c">C 新中式盛宴</button></span>
+  <i></i>
+  <span class="g" id="screens"><button data-s="home">主页</button><button data-s="manage">抽奖管理</button><button data-s="draw">中奖揭晓</button><button data-s="result">分组结果</button></span>
+  <i></i><span style="opacity:.6">←→ 换页　1/2/3 换风格　H 隐藏本条</span>
+</div>
+<script>
+(function () {
+  "use strict";
+  var winners = ["张思远", "李雨欣", "王浩然", "陈佳琪", "刘子轩"];
+  var pool = "周晓东 吴梦洁 徐俊辉 孙天宇 胡欣怡 朱一鸣 高梓涵 林静 何伟 郭敏 马强 罗娜 梁超 宋洋 郑艳 谢磊 韩军 唐芳 冯涛 于明 董杰 萧娟 曹勇 邓丽 许峰 彭雪 曾亮 吕婷 苏哲 卢慧 蒋鹏 蔡琳 贾宁 丁洁 魏然 薛彤".split(" ");
+  var groups = [["第一组", pool.slice(0, 12)], ["第二组", pool.slice(12, 24)], ["第三组", pool.slice(24, 36)]];
+  var items = [
+    { n: "年会盛典大奖", t: "奖项抽奖", p: 94, s: "进行中 4 / 10", r: 40 },
+    { n: "互动游戏分组", t: "分组抽奖", p: 90, s: "已完成", r: 100 },
+    { n: "阳光普照奖", t: "分组抽奖", p: 94, s: "未开始", r: 0 }
+  ];
+  var names = function (list) { return list.map(function (x) { return "<span>" + x + "</span>"; }).join(""); };
+  var each = function (list, fn) { return list.map(fn).join(""); };
+  var delay = function (i) { return ' style="animation-delay:' + i * .12 + 's"'; };
+
+  var icon = {
+    ball: '<svg viewBox="0 0 48 48" fill="none" stroke="#ffd27a" stroke-width="1.6"><circle cx="24" cy="24" r="19"/><ellipse cx="24" cy="24" rx="8" ry="19"/><ellipse cx="24" cy="24" rx="19" ry="8"/><circle cx="24" cy="24" r="3.4" fill="#ffd27a"/></svg>',
+    wall: '<svg viewBox="0 0 48 48" fill="none" stroke="#ffd27a" stroke-width="1.6"><rect x="5" y="9" width="11" height="8" rx="2"/><rect x="19" y="9" width="11" height="8" rx="2"/><rect x="33" y="9" width="10" height="8" rx="2"/><rect x="5" y="31" width="11" height="8" rx="2"/><rect x="33" y="31" width="10" height="8" rx="2"/><rect x="15" y="19" width="19" height="13" rx="3" fill="#ffd27a" stroke="none"/></svg>',
+    cloud: '<svg viewBox="0 0 300 130" fill="none" stroke="#f3cd7c" stroke-width="3" stroke-linecap="round"><path d="M10 100h250M40 100c-26 0-26-38 0-38 4-30 46-34 56-10 14-34 72-30 76 8 24-14 52 2 46 24-3 11-16 16-30 16"/><path d="M52 86c-10 0-10-14 2-14 10 0 10 10 2 10M112 70c-14-2-14-22 4-22 18 0 20 24 4 28M188 82c-10-4-6-20 8-18 12 2 10 18 0 18M70 118h150"/></svg>',
+    lantern: '<svg viewBox="0 0 80 170"><path d="M40 0v34" stroke="#f3cd7c" stroke-width="2"/><rect x="24" y="32" width="32" height="9" rx="2" fill="#e8b455"/><ellipse cx="40" cy="76" rx="36" ry="36" fill="#d6241f"/><g fill="none" stroke="#f6c867" stroke-width="1.4"><ellipse cx="40" cy="76" rx="13" ry="36"/><ellipse cx="40" cy="76" rx="26" ry="36"/><path d="M40 40v72"/></g><rect x="24" y="110" width="32" height="9" rx="2" fill="#e8b455"/><g stroke="#f6c867" stroke-width="1.6"><path d="M30 119v36M35 119v44M40 119v48M45 119v44M50 119v36"/></g></svg>'
+  };
+  var cdeco = '<div class="lattice"></div><div class="cloud tl">' + icon.cloud + '</div><div class="cloud br">' + icon.cloud + '</div>';
+  var bdeco = '<div class="beam l"></div><div class="beam m"></div><div class="beam r"></div><div class="floor"></div>';
+
+  var view = {
+    a: {
+      home: function () { return '<div class="screen a a-home"><div class="cap">Annual Gala · 2027</div><div class="main"><div><h1><span class="foil">岁末盛典</span><br>幸运时刻</h1><p>离线运行，结果实时保存。每一场抽奖独立管理名单、规则与记录。</p></div><div class="a-menu">' +
+        each([["Ⅰ", "抽奖管理", "新建与进入每一场抽奖"], ["Ⅱ", "使用说明", "导入名单、抽取与应急处理"], ["Ⅲ", "大屏全览", "开场前投屏展示"]], function (m) { return '<div><em>' + m[0] + '</em><b>' + m[1] + '<small>' + m[2] + '</small></b><span>→</span></div>'; }) + '</div></div><div class="cap" style="opacity:.6">奖项抽奖　/　分组抽奖</div></div>'; },
+      manage: function () { return '<div class="screen a"><div class="a-head"><div><div class="cap">Collection</div><h2 class="foil">抽奖管理</h2></div><button class="btn">新建抽奖</button></div><div class="a-list"><div class="rule"></div>' +
+        each(items, function (x, i) { return '<div class="a-row"><em>0' + (i + 1) + '</em><div><b>' + x.n + '</b><small>' + x.t + '　·　' + x.p + ' 人</small></div><div class="meta">' + x.s + '</div><div class="a-track"><u style="width:' + x.r + '%"></u></div><div class="ops"><span class="go">进入</span><span>设置</span><span>复制</span></div></div>'; }) + '</div></div>'; },
+      draw: function () { return '<div class="screen a"><div class="a-title"><div class="cap">Third Prize</div><h2 class="foil">三等奖</h2><div class="sub">蓝牙耳机　第 1 / 4 轮　本轮 5 人</div></div><div class="a-cards">' +
+        each(winners, function (w, i) { return '<div class="a-card"' + delay(i) + '><b>' + w + '</b><small>三等奖</small></div>'; }) + '</div><div class="a-foot"><button class="btn solid">下一轮</button></div></div>'; },
+      result: function () { return '<div class="screen a"><div class="a-title"><div class="cap">The Teams</div><h2 class="foil">分组结果</h2></div><div class="a-groups">' +
+        each(groups, function (g, i) { return '<div class="a-group"><h3>' + g[0] + '</h3><i>No. 0' + (i + 1) + ' · 12 人</i><div class="a-names">' + names(g[1]) + '</div></div>'; }) + '</div></div>'; }
+    },
+    b: {
+      home: function () { return '<div class="screen b b-home">' + bdeco + '<span class="pill">2027 ANNUAL PARTY</span><h1 class="grad">年会幸运盛典</h1><p>每一场抽奖独立管理 · 结果实时保存 · 离线可用</p><div class="b-feats"><div class="glass">' + icon.ball + '<div><b>奖项抽奖</b><span>名字球转动，逐个锁定中奖人，大奖粒子聚字</span></div></div><div class="glass">' + icon.wall + '<div><b>分组抽奖</b><span>一次抽出一整组，中选者从名字墙跃到台前</span></div></div></div><div class="b-btns" style="position:relative"><button class="btn solid">进入抽奖管理</button><button class="btn">使用说明</button></div></div>'; },
+      manage: function () { return '<div class="screen b">' + bdeco + '<div class="b-head"><div><span class="pill">CONTROL ROOM</span><h2>抽奖管理</h2></div><button class="btn solid">＋ 新建抽奖</button></div><div class="b-grid">' +
+        each(items, function (x) { return '<div class="glass b-tile"><div><span class="pill">' + x.t + '</span></div><h3>' + x.n + '</h3><div class="meta">' + x.p + ' 人参与　·　' + x.s + '</div><div class="b-ring" style="--p:' + x.r + '"><b>' + x.r + '%</b></div><div class="ops"><span>设置　　复制　　删除</span><span class="go">进入</span></div></div>'; }) + '</div></div>'; },
+      draw: function () { return '<div class="screen b">' + bdeco + '<div class="b-title"><span class="pill">蓝牙耳机</span><h2 class="grad">三等奖</h2><div class="sub">第 1 / 4 轮　·　本轮 5 人　·　下一轮：三等奖 第 2 轮</div></div><div class="b-cards">' +
+        each(winners, function (w, i) { return '<div class="glass b-card"' + delay(i) + '><div class="ava">' + w[0] + '</div><b>' + w + '</b><small>三等奖</small></div>'; }) + '</div><div class="b-foot"><button class="btn solid">下一轮</button></div></div>'; },
+      result: function () { return '<div class="screen b">' + bdeco + '<div class="b-title"><span class="pill">互动游戏分组</span><h2 class="grad">分组结果</h2></div><div class="b-groups">' +
+        each(groups, function (g) { return '<div class="glass b-group"><header><h3>' + g[0] + '</h3><span>12 人</span></header><div class="b-names">' + names(g[1]) + '</div></div>'; }) + '</div></div>'; }
+    },
+    c: {
+      home: function () { return '<div class="screen c c-home">' + cdeco + '<div class="lantern l">' + icon.lantern + '</div><div class="lantern r">' + icon.lantern + '</div><div class="c-couplet l frame">鸿运当头迎新岁</div><div class="c-couplet r frame">好礼相随贺丰年</div><div class="c-moon"><span class="seal">二〇二七</span><h1 class="gold">年会<br>抽奖盛宴</h1><p>喜乐同行</p></div><div class="btns"><button class="btn solid">抽奖管理</button><button class="btn">使用说明</button></div></div>'; },
+      manage: function () { return '<div class="screen c">' + cdeco + '<div class="c-head"><h2 class="gold">抽奖管理</h2><button class="btn solid">新建抽奖</button></div><div class="c-grid">' +
+        each(items, function (x) { return '<div class="frame c-tile"><span class="seal">' + x.s.split(" ")[0] + '</span><div class="fu"><b>' + (x.t === "奖项抽奖" ? "奖" : "组") + '</b></div><h3>' + x.n + '</h3><div class="meta">' + x.t + '　' + x.p + ' 人<br>' + x.s + '</div><button class="btn solid">进入</button><div class="ops"><span>设置</span><span>复制</span><span>删除</span></div></div>'; }) + '</div></div>'; },
+      draw: function () { return '<div class="screen c">' + cdeco + '<div class="lantern l">' + icon.lantern + '</div><div class="lantern r">' + icon.lantern + '</div><div class="c-title"><div class="plaque frame"><h2 class="gold">三等奖</h2></div><div class="sub">蓝牙耳机 · 第 1 / 4 轮 · 本轮 5 人</div></div><div class="c-cards">' +
+        each(winners, function (w, i) { return '<div class="c-card"' + delay(i) + '><div class="flap"></div><div class="coin">福</div><b>' + w + '</b><small>三等奖</small></div>'; }) + '</div><div class="c-foot"><button class="btn solid">下一轮</button></div></div>'; },
+      result: function () { return '<div class="screen c">' + cdeco + '<div class="c-title"><div class="plaque frame"><h2 class="gold">分组结果</h2></div></div><div class="c-groups">' +
+        each(groups, function (g) { return '<div class="c-scroll"><h3>' + g[0] + '</h3><div class="c-names">' + names(g[1]) + '</div></div>'; }) + '</div></div>'; }
+    }
+  };
+
+  var screens = ["home", "manage", "draw", "result"], theme = "a", screen = "home";
+  function render() {
+    document.getElementById("stage").innerHTML = view[theme][screen]();
+    document.querySelectorAll("[data-t]").forEach(function (b) { b.className = b.dataset.t === theme ? "on" : ""; });
+    document.querySelectorAll("[data-s]").forEach(function (b) { b.className = b.dataset.s === screen ? "on" : ""; });
+    try { history.replaceState(null, "", "#" + theme + "-" + screen); } catch (e) {}
+  }
+  document.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { theme = b.dataset.t; render(); b.blur(); }; });
+  document.querySelectorAll("[data-s]").forEach(function (b) { b.onclick = function () { screen = b.dataset.s; render(); b.blur(); }; });
+  addEventListener("keydown", function (e) {
+    var i = screens.indexOf(screen);
+    if (e.key === "ArrowRight") screen = screens[(i + 1) % 4];
+    else if (e.key === "ArrowLeft") screen = screens[(i + 3) % 4];
+    else if (e.key === "1") theme = "a"; else if (e.key === "2") theme = "b"; else if (e.key === "3") theme = "c";
+    else if (e.key === "h" || e.key === "H") return document.body.classList.toggle("clean");
+    else return;
+    render();
+  });
+
+  // 金尘
+  var cv = document.getElementById("dust"), g = cv.getContext("2d"), W, H;
+  function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  addEventListener("resize", size); size();
+  var dots = []; for (var i = 0; i < 90; i++) dots.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + .3, v: Math.random() * .025 + .006, p: Math.random() * 6.3 });
+  var last = performance.now();
+  (function tick(now) {
+    var dt = Math.min((now - last) / 1000, .05); last = now; g.clearRect(0, 0, W, H); g.fillStyle = "#ffd98a";
+    var n = theme === "a" ? 40 : theme === "b" ? 90 : 55;
+    for (var i = 0; i < n; i++) { var d = dots[i]; d.y -= d.v * dt; if (d.y < 0) d.y += 1; g.globalAlpha = .12 + .42 * Math.abs(Math.sin(now / 1100 + d.p)); g.beginPath(); g.arc(d.x * W, d.y * H, d.r, 0, 6.3); g.fill(); }
+    requestAnimationFrame(tick);
+  })(last);
+
+  var m = location.hash.slice(1).split("-");
+  if (view[m[0]]) theme = m[0];
+  if (screens.indexOf(m[1]) >= 0) screen = m[1];
+  render();
+})();
+</script>
+</body>
+</html>

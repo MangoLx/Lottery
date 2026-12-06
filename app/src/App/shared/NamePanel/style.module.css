@@ -1,0 +1,13 @@
+.mask { position: fixed; inset: 0; z-index: 5; background: rgba(38, 0, 7, .62); display: flex; justify-content: flex-end; }
+.panel { width: min(470px, 92vw); height: 100%; display: flex; flex-direction: column; gap: 14px; padding: 22px; background: var(--panel); border-left: 2px solid var(--gold); box-shadow: -20px 0 50px rgba(42, 0, 7, .55); }
+.head { display: flex; justify-content: space-between; align-items: center; }
+.head h2 { background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 .5vh 0 #4c040f) drop-shadow(0 0 3vh rgba(255, 177, 58, .35)); letter-spacing: .24em; font-weight: 900; }
+.head button { border: 1.5px solid var(--gold); border-radius: 10px; cursor: pointer; background: rgba(255, 217, 138, .08); padding: 4px 18px; }
+.list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; }
+.list h3 { display: flex; justify-content: space-between; align-items: center; background: var(--gold-grad); color: var(--gold-ink); border-radius: 8px; padding: 6px 14px; margin-bottom: 10px; letter-spacing: .14em; }
+.list h3 span { font-size: 13px; letter-spacing: 0; }
+.list ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.list li { background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 5px 14px; font-weight: 700; }
+.export { composes: solid from '../theme.module.css'; padding: 11px 11px 11px 15px; }
+.undo { padding: 9px; border: 1px solid var(--danger); border-radius: 10px; background: transparent; color: var(--danger); cursor: pointer; }
+.error { color: var(--danger); font-weight: 600; }

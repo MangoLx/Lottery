@@ -1,0 +1,12 @@
+.overview { position: fixed; left: 0; right: 0; top: max(130px, min(19vh, 200px)); bottom: max(115px, min(16vh, 170px)); padding: 4px 24px; display: flex; flex-direction: column; gap: 6px; background: rgba(67, 4, 15, .9); }
+.head { display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
+.head button { border: 1.5px solid var(--gold); border-radius: 10px; cursor: pointer; background: rgba(255, 217, 138, .08); padding: 3px 16px; }
+.head span { color: var(--danger); order: -1; }
+.scroll { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; }
+.grid { display: grid; margin: auto 0; flex-shrink: 0; align-items: stretch; }
+.cell { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.title { display: flex; justify-content: center; align-items: center; gap: 10px; white-space: nowrap; overflow: hidden; border-radius: 8px; background: var(--gold-grad); color: var(--gold-ink); }
+.title h3 { font-size: 19px; letter-spacing: .14em; }
+.title small { opacity: .85; }
+.cell ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; padding-top: 0; }
+.cell li { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; font-weight: 700; border-radius: 6px; color: var(--text); background: rgba(48, 2, 10, .5); box-shadow: inset 0 0 0 1px var(--line); }

@@ -1,0 +1,13 @@
+.wrap { overflow-x: auto; position: relative; }
+.table { border-collapse: collapse; width: 100%; }
+.table th { text-align: left; padding: 6px; color: var(--gold); font-weight: 600; letter-spacing: .08em; }
+.table td { padding: 5px 6px; border-top: 1px solid var(--line); }
+.table input:not([type='checkbox']) { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; }
+.table input:focus { border-color: var(--gold); }
+.table input:disabled { opacity: .4; }
+.table .number { width: 90px; }
+.table button { background: transparent; border: 1px solid var(--danger); color: var(--danger); border-radius: 8px; padding: 4px 12px; cursor: pointer; white-space: nowrap; }
+.add { composes: ghost from '../../../../shared/theme.module.css'; margin-top: 12px; padding: 6px 18px; }
+.handle { display: inline-block; cursor: grab; user-select: none; font-size: 20px; line-height: 1; padding: 4px 6px; color: var(--gold); }
+.table tr[data-over] td { background: rgba(255, 217, 138, .16); }
+.rest { display: flex; gap: 6px; align-items: center; white-space: nowrap; }

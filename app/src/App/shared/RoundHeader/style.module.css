@@ -1,0 +1,7 @@
+.header { position: fixed; top: 0; left: 0; right: 0; height: max(130px, min(19vh, 200px)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6vh; pointer-events: none; text-align: center; padding: 0 16px; }
+.brand { position: absolute; left: 22px; top: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 22vw; text-align: left; }
+.brand img { max-height: 7vh; max-width: 100%; object-fit: contain; }
+.brand span { font-size: clamp(12px, 1.8vh, 18px); letter-spacing: .2em; opacity: .75; overflow-wrap: anywhere; }
+.item { font-size: clamp(12px, 1.8vh, 19px); }
+.prize { font-size: clamp(30px, 6.4vh, 70px); font-weight: 900; line-height: 1.18; letter-spacing: .24em; padding-left: .24em; }
+.lines { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 28px; font-size: clamp(13px, 2vh, 21px); opacity: .9; }

@@ -1,0 +1,14 @@
+/* 跨页面复用的金色元素 */
+.goldText { background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 .5vh 0 #4c040f) drop-shadow(0 0 3vh rgba(255, 177, 58, .35)); }
+.chip { display: inline-flex; align-items: center; justify-content: center; gap: 14px; letter-spacing: .45em; padding-left: .45em; color: var(--gold); }
+.chip::before, .chip::after { content: ""; width: 5vw; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+.chip::after { transform: scaleX(-1); margin-left: -.45em; }
+.panel { position: relative; border-radius: 16px; background: var(--panel); box-shadow: 0 18px 40px rgba(42, 0, 7, .5); }
+.panel::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: linear-gradient(150deg, #fff1bd, #e9a23a 30%, rgba(255, 255, 255, .06) 55%, #ffd97a); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+.solid { border: 0; border-radius: 10px; cursor: pointer; font-weight: 700; letter-spacing: .2em; padding-left: 1.4em; color: var(--gold-ink); background: var(--gold-grad); box-shadow: 0 0 0 4px rgba(255, 207, 106, .16), 0 10px 24px rgba(42, 0, 7, .45); }
+.solid:hover:not(:disabled) { filter: brightness(1.07); }
+.ghost { border: 1.5px solid var(--gold); border-radius: 10px; cursor: pointer; background: rgba(255, 217, 138, .08); }
+.ghost:hover:not(:disabled) { background: rgba(255, 217, 138, .18); }
+.solid:disabled, .ghost:disabled { opacity: .4; cursor: default; box-shadow: none; }
+.field { background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+.field:focus { border-color: var(--gold); }

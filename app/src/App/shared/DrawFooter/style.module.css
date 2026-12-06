@@ -1,0 +1,6 @@
+.footer { position: fixed; bottom: 0; left: 0; right: 0; height: max(115px, min(16vh, 170px)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.main { composes: solid from '../theme.module.css'; font-size: clamp(20px, 3vh, 30px); letter-spacing: .32em; padding: 12px 54px 12px 62px; }
+.tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; font-size: 13px; opacity: .78; }
+.tools button { background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.tools button:disabled { opacity: .4; cursor: default; }
+.error { color: var(--danger); background: rgba(38, 0, 7, .8); padding: 4px 14px; border-radius: 8px; }

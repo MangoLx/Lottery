@@ -1,0 +1,26 @@
+/* E 金环礼赞：全局色板。抽奖画面的 Canvas 颜色在 src/stage/palette.ts，两处保持一致 */
+:root {
+  --bg-center: #b3162a;
+  --bg-mid: #7c0c1c;
+  --bg-edge: #43040f;
+  --text: #fff3dc;
+  --gold: #ffd98a;
+  --gold-ink: #7a0a14;
+  --gold-grad: linear-gradient(105deg, #f0b03f, #fff1bd 45%, #eaa534);
+  --gold-text: linear-gradient(180deg, #fffdf2 10%, #ffe08a 50%, #f2a93b 92%);
+  --panel: linear-gradient(170deg, #c8202f, #8c0d1e 70%);
+  --field: rgba(48, 2, 10, .45);
+  --line: rgba(255, 217, 138, .38);
+  --danger: #ffb4a8;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  background: radial-gradient(75% 80% at 50% 45%, var(--bg-center) 0%, var(--bg-mid) 50%, var(--bg-edge) 100%) fixed var(--bg-edge);
+  color: var(--text);
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+select option { background: #6d0b16; }
+input[type='checkbox'], input[type='radio'] { accent-color: #f2b64a; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

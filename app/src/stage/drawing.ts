@@ -2,7 +2,7 @@ import type { StagePerson } from './controller';
 import { fitFontSize } from './fitText';
 import { drawStar } from './backdrop';
 import { clamp, lerp } from './math';
-import { BALL_BOTTOM, BALL_TOP, CARD_BOTTOM, CARD_TOP, GOLD, LIGHT_TEXT } from './palette';
+import { BALL_BOTTOM, BALL_TOP, CARD_BOTTOM, CARD_TOP, GOLD, LIGHT_TEXT, NAME_SHADOW } from './palette';
 
 export const FONT = '"PingFang SC", "Microsoft YaHei", sans-serif';
 export interface Box { x: number; y: number; w: number; h: number }
@@ -91,7 +91,9 @@ export function drawCard(g: CanvasRenderingContext2D, box: Box, mix: number, nam
   g.stroke();
   const info = clamp((mix - 0.45) / 0.55);
   g.fillStyle = `rgb(${LIGHT_TEXT})`;
+  nameShadow(g, w);
   fitText(g, name, 0, -h * 0.03 * info, w * 0.9, w * 0.215, true);
+  clearShadow(g);
   if (info > 0) {
     g.globalAlpha = alpha * info;
     g.fillStyle = GOLD;
@@ -100,6 +102,17 @@ export function drawCard(g: CanvasRenderingContext2D, box: Box, mix: number, nam
     fitText(g, caption, 0, h * 0.3, w * 0.9, w * 0.11);
   }
   g.restore();
+}
+
+export function nameShadow(g: CanvasRenderingContext2D, cardWidth: number) {
+  g.shadowColor = NAME_SHADOW;
+  g.shadowBlur = Math.max(2, cardWidth * 0.03);
+  g.shadowOffsetY = Math.max(1, cardWidth * 0.012);
+}
+
+export function clearShadow(g: CanvasRenderingContext2D) {
+  g.shadowBlur = 0;
+  g.shadowOffsetY = 0;
 }
 
 export function drawHole(g: CanvasRenderingContext2D, box: Box, alpha: number, mark = '') {

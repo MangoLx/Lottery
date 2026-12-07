@@ -13,3 +13,4 @@
 .warning { color: var(--gold); }
 .actions { display: flex; gap: 12px; }
 .actions button { border: 1.5px solid var(--gold); border-radius: 10px; cursor: pointer; background: rgba(255, 217, 138, .08); padding: 6px 18px; }
+.actions button:disabled { opacity: .4; cursor: default; }

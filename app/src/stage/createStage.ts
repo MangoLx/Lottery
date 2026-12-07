@@ -4,6 +4,7 @@ import type { RevealInput, StageController, StagePerson } from './controller';
 import { drawCard, drawFinder, drawHole, fitText, FONT, lerpBox, makeSprite, type Box } from './drawing';
 import { bigBox, slotBox, soloBox, stageArea } from './layout';
 import { clamp, easeOut, lerp, smooth } from './math';
+import { SHADE_RGB } from './palette';
 import { createSparks, drawNameParticles, sampleName, type NameParticles } from './particles';
 import { buildSequence, poseAt, type Sequence } from './timeline';
 
@@ -25,6 +26,7 @@ export function createStage(canvas: HTMLCanvasElement): StageController {
   let radius = 0;
   let centerY = 0;
   let dim = 1;
+  let shade = 0; // 揭晓时背景压暗的程度，让中奖卡从红色背景里跳出来
   let last = performance.now();
   let frameId = 0;
 
@@ -125,6 +127,7 @@ export function createStage(canvas: HTMLCanvasElement): StageController {
     radius = radius ? radius + (wantedRadius - radius) * k : wantedRadius;
     centerY = centerY ? centerY + (wantedCenter - centerY) * k : wantedCenter;
     dim += ((!r ? 1 : locking ? 0.62 : 0.12) - dim) * Math.min(1, dt * 4);
+    shade += ((!r ? 0 : locking ? 0.2 : 0.55) - shade) * Math.min(1, dt * 4);
 
     if (r) {
       ({ rot, tilt } = poseAt(r.seq, t));
@@ -136,6 +139,11 @@ export function createStage(canvas: HTMLCanvasElement): StageController {
 
     const { W, H } = area;
     backdrop.draw(g, W, H, dt, now, mode === 'spin' ? 8 : 1);
+    if (shade > 0.01) {
+      g.globalAlpha = 1;
+      g.fillStyle = `rgba(${SHADE_RGB},${shade})`;
+      g.fillRect(0, 0, W, H);
+    }
 
     const scale = cardScale(ball.length);
     for (const card of ball) {

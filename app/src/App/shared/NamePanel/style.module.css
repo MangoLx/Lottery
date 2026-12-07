@@ -8,6 +8,6 @@
 .list h3 span { font-size: 13px; letter-spacing: 0; }
 .list ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
 .list li { background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 5px 14px; font-weight: 700; }
-.export { composes: solid from '../theme.module.css'; padding: 11px 11px 11px 15px; }
+.export { composes: solid from '../theme.module.css'; letter-spacing: .2em; padding: 11px 11px 11px 14px; }
 .undo { padding: 9px; border: 1px solid var(--danger); border-radius: 10px; background: transparent; color: var(--danger); cursor: pointer; }
 .error { color: var(--danger); font-weight: 600; }

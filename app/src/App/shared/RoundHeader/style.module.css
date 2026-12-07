@@ -1,7 +1,9 @@
-.header { position: fixed; top: 0; left: 0; right: 0; height: max(130px, min(19vh, 200px)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6vh; pointer-events: none; text-align: center; padding: 0 16px; }
-.brand { position: absolute; left: 22px; top: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 22vw; text-align: left; }
-.brand img { max-height: 7vh; max-width: 100%; object-fit: contain; }
-.brand span { font-size: clamp(12px, 1.8vh, 18px); letter-spacing: .2em; opacity: .75; overflow-wrap: anywhere; }
+/* 左右两侧各留出 --side：左上角 Logo 区固定宽度，标题只用中间的部分 */
+.header { --side: calc(18vw + 38px); position: fixed; top: 0; left: 0; right: 0; height: max(130px, min(19vh, 200px)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6vh; pointer-events: none; text-align: center; padding: 0 var(--side); }
+.brand { position: absolute; left: 22px; top: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 18vw; text-align: left; }
+.brand img { height: 7vh; width: auto; max-width: 100%; object-fit: contain; object-position: left center; }
+.brand span { font-size: clamp(12px, 1.8vh, 18px); letter-spacing: .2em; opacity: .75; line-height: 1.4; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .item { font-size: clamp(12px, 1.8vh, 19px); }
-.prize { font-size: clamp(30px, 6.4vh, 70px); font-weight: 900; line-height: 1.18; letter-spacing: .24em; padding-left: .24em; }
+/* 字号随字数缩小，最小 22px；仍放不下时最多两行 */
+.prize { max-width: 100%; font-size: max(22px, min(clamp(30px, 6.4vh, 70px), calc((100vw - 2 * var(--side)) / (var(--len) * 1.24 + .5)))); font-weight: 900; line-height: 1.18; letter-spacing: .24em; padding-left: .24em; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .lines { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 28px; font-size: clamp(13px, 2vh, 21px); opacity: .9; }

@@ -8,7 +8,7 @@
 .messages:empty { display: none; }
 .error { color: var(--danger); font-weight: 600; }
 .warning { color: var(--gold); }
-.primary { composes: solid from './theme.module.css'; padding: 12px 36px 12px 40px; font-size: 18px; }
+.primary { composes: solid from './theme.module.css'; letter-spacing: .2em; padding: 12px 36px 12px 40px; font-size: 18px; }
 .secondary { composes: ghost from './theme.module.css'; padding: 9px 24px; letter-spacing: .1em; }
 .text { composes: field from './theme.module.css'; min-width: 240px; }
 .list { border-collapse: collapse; width: 100%; }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import type { Appearance, Result } from '../../../domain/types';
 import { Backdrop } from '../../shared/Backdrop';
 import theme from '../../shared/theme.module.css';
@@ -21,7 +21,7 @@ export function HomePage({ appearance, onManage, onHelp, onAppearance }: Props) 
       <div className={styles.hero}>
         {logo && <img className={styles.logo} src={logo} alt="Logo" />}
         {tagline && <div className={`${theme.chip} ${styles.tagline}`}>{tagline}</div>}
-        <h1 className={`${theme.goldText} ${styles.title}`}>{title}</h1>
+        <h1 className={`${theme.goldText} ${styles.title}`} style={{ '--len': [...title].length } as CSSProperties}>{title}</h1>
         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
         <nav className={styles.menu}>
           <button type="button" className={`${theme.solid} ${styles.button}`} onClick={onManage}>开始抽奖</button>

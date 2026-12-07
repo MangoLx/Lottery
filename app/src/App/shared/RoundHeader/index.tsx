@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import theme from '../theme.module.css';
 import styles from './style.module.css';
 
@@ -12,7 +13,7 @@ export function RoundHeader({ title, logo, text }: { title: string; logo?: strin
         <span>{title}</span>
       </div>
       {text.prizeItem && <div className={`${theme.chip} ${styles.item}`}>{text.prizeItem}</div>}
-      <h1 className={`${theme.goldText} ${styles.prize}`}>{text.prizeName}</h1>
+      <h1 className={`${theme.goldText} ${styles.prize}`} style={{ '--len': [...text.prizeName].length } as CSSProperties}>{text.prizeName}</h1>
       <div className={styles.lines}>
         <span>{text.line}</span>
         <span>{text.nextLine}</span>

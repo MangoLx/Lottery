@@ -1,9 +1,9 @@
 import { createBackdrop } from '../backdrop';
 import type { StagePerson } from '../controller';
-import { fitText, goldStroke, lerpBox, makeSprite, mixColor, roundRect, verticalFill, type Box } from '../drawing';
+import { clearShadow, fitText, goldStroke, lerpBox, makeSprite, nameShadow, mixColor, roundRect, verticalFill, type Box } from '../drawing';
 import { stageArea } from '../layout';
 import { clamp, easeOut, smooth } from '../math';
-import { CARD_BOTTOM, CARD_TOP, DARK_TEXT, LIGHT_TEXT, LIT_BOTTOM, LIT_TOP } from '../palette';
+import { CARD_BOTTOM, CARD_TOP, DARK_TEXT, LIGHT_TEXT, LIT_BOTTOM, LIT_TOP, SHADE_RGB } from '../palette';
 import { createSparks } from '../particles';
 import type { WallController, WallRevealInput } from './controller';
 import { fitGrid } from './grid';
@@ -69,7 +69,9 @@ export function createWall(canvas: HTMLCanvasElement): WallController {
     g.strokeStyle = goldStroke(g, box);
     g.stroke();
     g.fillStyle = mixColor(DARK_TEXT, LIGHT_TEXT, landed);
+    if (landed > 0.5) nameShadow(g, box.w);
     fitText(g, name, box.x, box.y + 1, box.w * 0.92, Math.max(8, Math.min(box.h * 0.5, box.w / 4.4)), true);
+    clearShadow(g);
     g.restore();
   }
 
@@ -125,8 +127,8 @@ export function createWall(canvas: HTMLCanvasElement): WallController {
     const rect = wallRect();
     if (panel > 0) {
       g.save();
-      g.globalAlpha = 0.5 * panel;
-      g.fillStyle = '#4a0511';
+      g.globalAlpha = 0.74 * panel;
+      g.fillStyle = `rgb(${SHADE_RGB})`;
       roundRect(g, rect.x, rect.y + 2, rect.w, rect.h - 4, 18);
       g.fill();
       g.globalAlpha = 0.8 * panel;

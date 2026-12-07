@@ -1,3 +1,12 @@
+# 依赖与 npm 包
 node_modules/
+*.tgz
+
+# 打包产物与压缩包
 dist/
+release/
+*.zip
+
+# 本地工作记录与系统文件
+.superpowers/
 .DS_Store
